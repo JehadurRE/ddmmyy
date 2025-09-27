@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Date Picker Playground</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+    }
+
+    main {
+      width: min(720px, 100%);
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.1);
+      display: grid;
+      gap: 32px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 1.4rem + 0.8vw, 2rem);
+    }
+
+    p {
+      margin: 0;
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    .format-grid {
+      display: grid;
+      gap: 28px;
+    }
+
+    .format {
+      display: grid;
+      gap: 16px;
+    }
+
+    .format h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: #1e293b;
+    }
+
+    .fields {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-display {
+      flex: 1 1 auto;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5f5;
+      font-size: 1rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      background: rgba(248, 250, 252, 0.9);
+      color: inherit;
+    }
+
+    .date-display:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    .open-picker {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+    }
+
+    .open-picker:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(29, 78, 216, 0.25);
+    }
+
+    .open-picker:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.45);
+      outline-offset: 2px;
+    }
+
+    .date-picker {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .view-code-btn {
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 1.5px solid #2563eb;
+      background: transparent;
+      color: #2563eb;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .view-code-btn:hover {
+      background: #2563eb;
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.2);
+    }
+
+    .author {
+      text-align: center;
+      padding: 24px;
+      border-top: 1px solid #e2e8f0;
+      margin-top: 16px;
+    }
+
+    .author h3 {
+      margin: 0 0 8px 0;
+      font-size: 1.1rem;
+      color: #1e293b;
+    }
+
+    .author-links {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .author-links a {
+      color: #2563eb;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s ease;
+    }
+
+    .author-links a:hover {
+      color: #1d4ed8;
+      text-decoration: underline;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 800px;
+      width: 100%;
+      max-height: 80vh;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #1e293b;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .modal-body {
+      padding: 0;
+      max-height: calc(80vh - 80px);
+      overflow: auto;
+    }
+
+    .code-container {
+      position: relative;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      background: #374151;
+      color: #ffffff;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: #4b5563;
+    }
+
+    .copy-btn.copied {
+      background: #059669;
+    }
+
+    .code-viewer {
+      font-family: 'Cascadia Code', 'Fira Code', 'SF Mono', Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      background: #f8fafc;
+      color: #374151;
+      padding: 20px 24px 24px;
+      margin: 0;
+      white-space: pre;
+      overflow-x: auto;
+      counter-reset: line;
+    }
+
+    .code-line {
+      counter-increment: line;
+      position: relative;
+      padding-left: 60px;
+    }
+
+    .code-line::before {
+      content: counter(line);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 50px;
+      text-align: right;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      user-select: none;
+      padding-right: 12px;
+      border-right: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Date Picker Playground</h1>
+      <p>Each row keeps the same start and end date while showing the exact format you need. Pick a date from any
+        field—everything stays in sync.</p>
+    </header>
+
+    <div class="format-grid">
+      <section class="format" aria-label="dd/mm/yyyy format">
+        <h2>dd/mm/yyyy</h2>
+        <div class="fields">
+          <div class="field date-field" data-role="start" data-format="dd/mm/yyyy">
+            <label for="start-ddmmyyyy">Start</label>
+            <div class="input-wrapper">
+              <input id="start-ddmmyyyy" class="date-display" placeholder="dd/mm/yyyy" autocomplete="off"
+                inputmode="numeric" />
+              <button type="button" class="open-picker" aria-label="Choose start date in dd/mm/yyyy">📅</button>
+              <input type="date" class="date-picker" data-role="start" data-format="dd/mm/yyyy" />
+            </div>
+          </div>
+          <div class="field date-field" data-role="end" data-format="dd/mm/yyyy">
+            <label for="end-ddmmyyyy">End</label>
+            <div class="input-wrapper">
+              <input id="end-ddmmyyyy" class="date-display" placeholder="dd/mm/yyyy" autocomplete="off"
+                inputmode="numeric" />
+              <button type="button" class="open-picker" aria-label="Choose end date in dd/mm/yyyy">📅</button>
+              <input type="date" class="date-picker" data-role="end" data-format="dd/mm/yyyy" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="format" aria-label="mm/dd/yyyy format">
+        <h2>mm/dd/yyyy</h2>
+        <div class="fields">
+          <div class="field date-field" data-role="start" data-format="mm/dd/yyyy">
+            <label for="start-mmddyyyy">Start</label>
+            <div class="input-wrapper">
+              <input id="start-mmddyyyy" class="date-display" placeholder="mm/dd/yyyy" autocomplete="off"
+                inputmode="numeric" />
+              <button type="button" class="open-picker" aria-label="Choose start date in mm/dd/yyyy">📅</button>
+              <input type="date" class="date-picker" data-role="start" data-format="mm/dd/yyyy" />
+            </div>
+          </div>
+          <div class="field date-field" data-role="end" data-format="mm/dd/yyyy">
+            <label for="end-mmddyyyy">End</label>
+            <div class="input-wrapper">
+              <input id="end-mmddyyyy" class="date-display" placeholder="mm/dd/yyyy" autocomplete="off"
+                inputmode="numeric" />
+              <button type="button" class="open-picker" aria-label="Choose end date in mm/dd/yyyy">📅</button>
+              <input type="date" class="date-picker" data-role="end" data-format="mm/dd/yyyy" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="format" aria-label="yyyy/mm/dd format">
+        <h2>yyyy/mm/dd</h2>
+        <div class="fields">
+          <div class="field date-field" data-role="start" data-format="yyyy/mm/dd">
+            <label for="start-yyyymmdd">Start</label>
+            <div class="input-wrapper">
+              <input id="start-yyyymmdd" class="date-display" placeholder="yyyy/mm/dd" autocomplete="off"
+                inputmode="numeric" />
+              <button type="button" class="open-picker" aria-label="Choose start date in yyyy/mm/dd">📅</button>
+              <input type="date" class="date-picker" data-role="start" data-format="yyyy/mm/dd" />
+            </div>
+          </div>
+          <div class="field date-field" data-role="end" data-format="yyyy/mm/dd">
+            <label for="end-yyyymmdd">End</label>
+            <div class="input-wrapper">
+              <input id="end-yyyymmdd" class="date-display" placeholder="yyyy/mm/dd" autocomplete="off"
+                inputmode="numeric" />
+              <button type="button" class="open-picker" aria-label="Choose end date in yyyy/mm/dd">📅</button>
+              <input type="date" class="date-picker" data-role="end" data-format="yyyy/mm/dd" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="view-code-btn" id="view-code-btn">👨‍💻 View Code</button>
+    </div>
+
+    <footer class="author">
+      <h3>JehadurRE</h3>
+      <div class="author-links">
+        <a href="https://github.com/jehadurRE" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://portfolio.jehadurre.me" target="_blank" rel="noopener noreferrer">Portfolio</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal" id="code-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>HTML Source Code</h2>
+        <button type="button" class="close-btn" id="close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="code-container">
+          <button type="button" class="copy-btn" id="copy-code">Copy</button>
+          <pre class="code-viewer" id="code-content"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const RULES = {
+        "dd/mm/yyyy": { order: ["day", "month", "year"] },
+        "mm/dd/yyyy": { order: ["month", "day", "year"] },
+        "yyyy/mm/dd": { order: ["year", "month", "day"] }
+      };
+
+      const state = { start: "", end: "" };
+      const fields = Array.from(document.querySelectorAll(".date-field"));
+
+      function parseISO(iso) {
+        if (!iso) return null;
+        const [yearStr, monthStr, dayStr] = iso.split("-");
+        if (!yearStr || !monthStr || !dayStr) return null;
+        const year = Number(yearStr);
+        const month = Number(monthStr);
+        const day = Number(dayStr);
+        if ([year, month, day].some(Number.isNaN)) return null;
+        const date = new Date(year, month - 1, day);
+        if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+        return date;
+      }
+
+      function formatISO(iso, format) {
+        const date = parseISO(iso);
+        if (!date) return "";
+        const pieces = {
+          day: String(date.getDate()).padStart(2, "0"),
+          month: String(date.getMonth() + 1).padStart(2, "0"),
+          year: String(date.getFullYear()).padStart(4, "0")
+        };
+        return RULES[format].order.map((part) => pieces[part]).join("/");
+      }
+
+      function parseDisplay(value, format) {
+        const parts = value.trim().split("/");
+        if (parts.length !== 3) return "";
+        const rule = RULES[format];
+        const mapped = {};
+        rule.order.forEach((part, index) => {
+          mapped[part] = Number(parts[index]);
+        });
+        if (Object.values(mapped).some(Number.isNaN)) return "";
+        const { day, month, year } = mapped;
+        if (!year || month < 1 || month > 12) return "";
+        const date = new Date(year, month - 1, day);
+        if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return "";
+        return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      }
+
+      function refreshUI() {
+        fields.forEach((field) => {
+          const role = field.dataset.role;
+          const format = field.dataset.format;
+          const display = field.querySelector(".date-display");
+          const picker = field.querySelector(".date-picker");
+          const iso = state[role];
+          const formatted = formatISO(iso, format);
+          if (display.value !== formatted) display.value = formatted;
+          if (picker.value !== iso) picker.value = iso;
+        });
+      }
+
+      function setState(role, iso) {
+        const next = iso || "";
+        if (state[role] === next) {
+          refreshUI();
+          return;
+        }
+        state[role] = next;
+        refreshUI();
+      }
+
+      fields.forEach((field) => {
+        const role = field.dataset.role;
+        const format = field.dataset.format;
+        const display = field.querySelector(".date-display");
+        const picker = field.querySelector(".date-picker");
+        const button = field.querySelector(".open-picker");
+        const supportsPicker = typeof picker.showPicker === "function";
+
+        const launchPicker = () => {
+          if (supportsPicker) {
+            try {
+              picker.showPicker();
+            } catch {
+              picker.focus({ preventScroll: true });
+            }
+          } else {
+            display.focus();
+          }
+        };
+
+        if (supportsPicker) {
+          display.readOnly = true;
+          display.setAttribute("aria-readonly", "true");
+          display.addEventListener("click", launchPicker);
+        } else {
+          display.removeAttribute("readonly");
+          display.removeAttribute("aria-readonly");
+        }
+
+        button.addEventListener("click", (event) => {
+          event.preventDefault();
+          launchPicker();
+        });
+
+        picker.addEventListener("input", () => {
+          setState(role, picker.value);
+        });
+
+        if (!supportsPicker) {
+          const commit = () => {
+            const parsed = parseDisplay(display.value, format);
+            if (parsed) {
+              setState(role, parsed);
+            } else if (display.value.trim() === "") {
+              setState(role, "");
+            } else {
+              refreshUI();
+            }
+          };
+          display.addEventListener("blur", commit);
+          display.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              commit();
+            }
+          });
+        }
+      });
+
+      refreshUI();
+    })();
+
+    // Code viewer functionality
+    (() => {
+      const viewCodeBtn = document.getElementById('view-code-btn');
+      const modal = document.getElementById('code-modal');
+      const closeBtn = document.getElementById('close-modal');
+      const copyBtn = document.getElementById('copy-code');
+      const codeContent = document.getElementById('code-content');
+
+      function showModal() {
+        const htmlContent = document.documentElement.outerHTML;
+        
+        // Remove modal and code viewer functionality from the displayed code
+        const cleanedContent = htmlContent
+          .replace(/<div class="modal"[\s\S]*?<\/div>\s*(?=<script|<\/body)/, '')
+          .replace(/\/\/ Code viewer functionality[\s\S]*?\}\)\(\);/, '');
+        
+        const lines = cleanedContent
+          .replace(/></g, '>\n<')
+          .split('\n')
+          .map(line => line.trim())
+          .filter(line => line.length > 0);
+        
+        let indentLevel = 0;
+        const formatted = lines.map(line => {
+          const isClosingTag = line.startsWith('</');
+          const isSelfClosing = line.endsWith('/>');
+          const isOpeningTag = line.startsWith('<') && !isClosingTag && !isSelfClosing;
+          
+          if (isClosingTag) indentLevel = Math.max(0, indentLevel - 1);
+          const indent = '  '.repeat(indentLevel);
+          if (isOpeningTag) indentLevel++;
+          
+          return indent + line;
+        }).join('\n');
+        
+        // Create line-numbered display
+        const numberedLines = formatted.split('\n').map(line => 
+          `<div class="code-line">${line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`
+        ).join('');
+        
+        codeContent.innerHTML = numberedLines;
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function hideModal() {
+        modal.classList.remove('show');
+        document.body.style.overflow = '';
+      }
+
+      async function copyCode() {
+        try {
+          // Extract text content without line numbers
+          const lines = Array.from(codeContent.querySelectorAll('.code-line'));
+          const plainText = lines.map(line => line.textContent).join('\n');
+          
+          await navigator.clipboard.writeText(plainText);
+          copyBtn.textContent = 'Copied!';
+          copyBtn.classList.add('copied');
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+            copyBtn.classList.remove('copied');
+          }, 2000);
+        } catch (err) {
+          console.error('Failed to copy code:', err);
+        }
+      }
+
+      viewCodeBtn.addEventListener('click', showModal);
+      closeBtn.addEventListener('click', hideModal);
+      copyBtn.addEventListener('click', copyCode);
+      
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) hideModal();
+      });
+      
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('show')) {
+          hideModal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
